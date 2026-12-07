@@ -1,0 +1,330 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'vishnuvsh44@gmail.com'
+      );
+    }
+
+    function isNonEmptyString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isBoundedStringArray(arr, minItems, maxItems, maxItemLen) {
+      return arr is list &&
+        arr.size() >= minItems &&
+        arr.size() <= maxItems &&
+        (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= maxItemLen));
+    }
+
+    function isValidDistrict(district) {
+      return district in [
+        'Wayanad',
+        'Munnar',
+        'Idukki',
+        'Alleppey',
+        'Kumarakom',
+        'Kozhikode',
+        'Varkala',
+        'Athirappilly',
+        'Thekkady',
+        'Kovalam'
+      ];
+    }
+
+    function isValidGroupType(groupType) {
+      return groupType in [
+        'Family Friendly',
+        'Bachelors/Friends',
+        'Couples',
+        'Large Corporate Groups'
+      ];
+    }
+
+    // Entity Validation Blueprints (Pillar 2: Anti-Update-Gap)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'role', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        isNonEmptyString(data.displayName, 1, 100) &&
+        isNonEmptyString(data.email, 3, 160) &&
+        (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500)) &&
+        data.role in ['user', 'owner'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFavorite(data, resortId) {
+      return data.keys().hasAll(['resortId', 'resortName', 'district', 'startingPrice', 'thumbnail', 'savedAt']) &&
+        data.keys().hasOnly(['resortId', 'resortName', 'district', 'startingPrice', 'thumbnail', 'savedAt']) &&
+        isValidId(data.resortId) &&
+        data.resortId == resortId &&
+        isNonEmptyString(data.resortName, 1, 120) &&
+        isValidDistrict(data.district) &&
+        data.startingPrice is number && data.startingPrice >= 500 && data.startingPrice <= 250000 &&
+        data.thumbnail is string && data.thumbnail.size() <= 500 &&
+        data.savedAt is timestamp;
+    }
+
+    function isValidCoordinates(coords) {
+      return coords is map &&
+        coords.keys().hasAll(['lat', 'lng']) &&
+        coords.keys().hasOnly(['lat', 'lng']) &&
+        coords.lat is number && coords.lat >= 8.0 && coords.lat <= 13.0 &&
+        coords.lng is number && coords.lng >= 74.5 && coords.lng <= 78.0;
+    }
+
+    function isValidResort(data) {
+      return data.keys().hasAll([
+          'name', 'district', 'locationLabel', 'tagline', 'description', 'vibe',
+          'startingPrice', 'rating', 'reviewCount', 'maxGuests', 'petFriendly', 'featured',
+          'groupTypes', 'amenities', 'activities', 'tags', 'images', 'rooms',
+          'contactPhone', 'whatsappNumber', 'coordinates', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'district', 'locationLabel', 'tagline', 'description', 'vibe',
+          'startingPrice', 'rating', 'reviewCount', 'maxGuests', 'petFriendly', 'featured',
+          'groupTypes', 'amenities', 'activities', 'tags', 'images', 'rooms',
+          'contactPhone', 'whatsappNumber', 'coordinates', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.name, 2, 120) &&
+        isValidDistrict(data.district) &&
+        isNonEmptyString(data.locationLabel, 2, 120) &&
+        isNonEmptyString(data.tagline, 5, 180) &&
+        isNonEmptyString(data.description, 20, 2000) &&
+        isNonEmptyString(data.vibe, 5, 300) &&
+        data.startingPrice is number && data.startingPrice >= 500 && data.startingPrice <= 250000 &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+        data.reviewCount is number && data.reviewCount >= 0 && data.reviewCount <= 50000 &&
+        data.maxGuests is number && data.maxGuests >= 2 && data.maxGuests <= 200 &&
+        data.petFriendly is bool &&
+        data.featured is bool &&
+        isBoundedStringArray(data.groupTypes, 1, 4, 40) &&
+        isBoundedStringArray(data.amenities, 1, 20, 60) &&
+        isBoundedStringArray(data.activities, 0, 20, 60) &&
+        isBoundedStringArray(data.tags, 0, 6, 40) &&
+        isBoundedStringArray(data.images, 1, 8, 500) &&
+        data.rooms is list && data.rooms.size() >= 1 && data.rooms.size() <= 10 &&
+        data.rooms[0] is map &&
+        data.rooms[0].name is string && data.rooms[0].name.size() >= 1 && data.rooms[0].name.size() <= 100 &&
+        data.rooms[0].pricePerNight is number && data.rooms[0].pricePerNight >= 500 &&
+        isNonEmptyString(data.contactPhone, 7, 24) &&
+        data.contactPhone.matches('^\\+?[0-9\\s\\-]{7,24}$') &&
+        isNonEmptyString(data.whatsappNumber, 7, 20) &&
+        data.whatsappNumber.matches('^[0-9]{7,20}$') &&
+        isValidCoordinates(data.coordinates) &&
+        isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'resortId', 'resortName', 'resortOwnerId', 'userId',
+          'guestName', 'guestPhone', 'guestEmail',
+          'checkIn', 'checkOut', 'guests', 'groupType', 'roomType',
+          'message', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'resortId', 'resortName', 'resortOwnerId', 'userId',
+          'guestName', 'guestPhone', 'guestEmail',
+          'checkIn', 'checkOut', 'guests', 'groupType', 'roomType',
+          'message', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.resortId) &&
+        isNonEmptyString(data.resortName, 1, 120) &&
+        isValidId(data.resortOwnerId) &&
+        isValidId(data.userId) &&
+        isNonEmptyString(data.guestName, 2, 100) &&
+        isNonEmptyString(data.guestPhone, 7, 24) &&
+        data.guestPhone.matches('^\\+?[0-9\\s\\-]{7,24}$') &&
+        isNonEmptyString(data.guestEmail, 3, 160) &&
+        isNonEmptyString(data.checkIn, 8, 20) &&
+        isNonEmptyString(data.checkOut, 8, 20) &&
+        data.guests is number && data.guests >= 1 && data.guests <= 200 &&
+        isValidGroupType(data.groupType) &&
+        isNonEmptyString(data.roomType, 2, 100) &&
+        data.message is string && data.message.size() <= 1000 &&
+        data.status in ['pending', 'confirmed', 'declined'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // 1. Admins registry (read-only by self or admin; client writes blocked)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list, write: if false;
+    }
+
+    // 2. Resorts catalog (publicly browsable directory, owner/admin managed)
+    match /resorts/{resortId} {
+      allow get: if isValidId(resortId);
+      allow list: if resource.data.startingPrice >= 500;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(resortId) &&
+        isValidResort(incoming()) &&
+        (incoming().ownerId == request.auth.uid || isAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(resortId) &&
+        isValidResort(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'district', 'locationLabel', 'tagline', 'description', 'vibe',
+              'startingPrice', 'maxGuests', 'petFriendly',
+              'groupTypes', 'amenities', 'activities', 'tags', 'images', 'rooms',
+              'contactPhone', 'whatsappNumber', 'coordinates', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(resortId) &&
+        (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // 3. Private User Profiles (PII isolated strictly to self or admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'role', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // Subcollection: User Favorites (Master Gate on parent userId)
+      match /favorites/{resortId} {
+        allow get: if isValidId(userId) && isValidId(resortId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(resortId) &&
+          isOwner(userId) &&
+          isValidFavorite(incoming(), resortId) &&
+          incoming().savedAt == request.time;
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(resortId) &&
+          (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // 4. Booking & Availability Inquiries (PII isolated to guest, resort owner, or admin)
+    match /inquiries/{inquiryId} {
+      allow get: if isSignedIn() &&
+        isValidId(inquiryId) &&
+        (
+          existing().userId == request.auth.uid ||
+          existing().resortOwnerId == request.auth.uid ||
+          isAdmin()
+        );
+
+      allow list: if isSignedIn() &&
+        (
+          resource.data.userId == request.auth.uid ||
+          resource.data.resortOwnerId == request.auth.uid ||
+          isAdmin()
+        );
+
+      allow create: if isVerifiedUser() &&
+        isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/resorts/$(incoming().resortId)) &&
+        get(/databases/$(database)/documents/resorts/$(incoming().resortId)).data.ownerId == incoming().resortOwnerId;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().resortId == existing().resortId &&
+        incoming().resortOwnerId == existing().resortOwnerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().resortOwnerId == request.auth.uid &&
+            existing().status == 'pending' &&
+            incoming().status in ['confirmed', 'declined'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(inquiryId) &&
+        (
+          isAdmin() ||
+          (existing().userId == request.auth.uid && existing().status == 'pending')
+        );
+    }
+  }
+}

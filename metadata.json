@@ -1,0 +1,6 @@
+{
+  "name": "Malabar Haven — Kerala Resorts & Group Stays",
+  "description": "Discover, filter, and book curated family-friendly, friends' getaway, couple, and corporate retreats across Kerala's districts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

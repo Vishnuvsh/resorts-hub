@@ -1,0 +1,165 @@
+{
+  "entities": {
+    "Resort": {
+      "title": "Resort",
+      "description": "A curated resort or retreat property in Kerala listed on Malabar Haven.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "district": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "enum": [
+            "Wayanad",
+            "Munnar",
+            "Idukki",
+            "Alleppey",
+            "Kumarakom",
+            "Kozhikode",
+            "Varkala",
+            "Athirappilly",
+            "Thekkady",
+            "Kovalam"
+          ]
+        },
+        "locationLabel": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tagline": { "type": "string", "minLength": 5, "maxLength": 180 },
+        "description": { "type": "string", "minLength": 20, "maxLength": 2000 },
+        "vibe": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "startingPrice": { "type": "number" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "maxGuests": { "type": "number" },
+        "petFriendly": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "groupTypes": { "type": "array", "description": "Up to 4 group categories" },
+        "amenities": { "type": "array", "description": "Up to 20 resort amenities" },
+        "activities": { "type": "array", "description": "Up to 20 on-site activities" },
+        "tags": { "type": "array", "description": "Up to 6 quick highlight labels" },
+        "images": { "type": "array", "description": "Up to 8 resort image URLs" },
+        "rooms": { "type": "array", "description": "Up to 10 room types with pricing" },
+        "contactPhone": { "type": "string", "minLength": 7, "maxLength": 24, "pattern": "^\\+?[0-9\\s\\-]{7,24}$" },
+        "whatsappNumber": { "type": "string", "minLength": 7, "maxLength": 20, "pattern": "^[0-9]{7,20}$" },
+        "coordinates": { "type": "object", "description": "Latitude and longitude coordinates" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "district",
+        "locationLabel",
+        "tagline",
+        "description",
+        "vibe",
+        "startingPrice",
+        "rating",
+        "reviewCount",
+        "maxGuests",
+        "petFriendly",
+        "featured",
+        "groupTypes",
+        "amenities",
+        "activities",
+        "tags",
+        "images",
+        "rooms",
+        "contactPhone",
+        "whatsappNumber",
+        "coordinates",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile with strict owner/admin read isolation.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["user", "owner"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "Favorite": {
+      "title": "Favorite",
+      "description": "A resort bookmarked by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "resortId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "resortName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "startingPrice": { "type": "number" },
+        "thumbnail": { "type": "string", "maxLength": 500 },
+        "savedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["resortId", "resortName", "district", "startingPrice", "thumbnail", "savedAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Availability check and booking inquiry sent by a guest for a specific resort.",
+      "type": "object",
+      "properties": {
+        "resortId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "resortName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "resortOwnerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "guestName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "guestPhone": { "type": "string", "minLength": 7, "maxLength": 24, "pattern": "^\\+?[0-9\\s\\-]{7,24}$" },
+        "guestEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "checkIn": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "checkOut": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "guests": { "type": "number" },
+        "groupType": { "type": "string", "enum": ["Family Friendly", "Bachelors/Friends", "Couples", "Large Corporate Groups"] },
+        "roomType": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "resortId",
+        "resortName",
+        "resortOwnerId",
+        "userId",
+        "guestName",
+        "guestPhone",
+        "guestEmail",
+        "checkIn",
+        "checkOut",
+        "guests",
+        "groupType",
+        "roomType",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/resorts/{resortId}": {
+      "schema": { "$ref": "#/entities/Resort" },
+      "description": "Publicly browsable Kerala resort listings managed by resort owners and admins."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles isolated to the owner and admins."
+    },
+    "/users/{userId}/favorites/{resortId}": {
+      "schema": { "$ref": "#/entities/Favorite" },
+      "description": "Saved favorite resorts owned by a specific user."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Guest availability inquiries scoped to the submitting guest, the resort owner, and admins."
+    }
+  }
+}
