@@ -3,24 +3,48 @@
 @theme {
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --color-canvas: #FBFBF8;
-  --color-surface: #F2F4F0;
-  --color-border-subtle: #E4E2DA;
-  --color-ink: #1C2520;
-  --color-ink-muted: #57635B;
-  --color-forest: #1E4D3B;
-  --color-forest-hover: #163B2D;
-  --color-teak: #8C5A3C;
+
+  /* Tropical Modernist Kerala Palette */
+  --color-canvas: #F9F7F2;
+  --color-surface: #F2EFE7;
+  --color-surface-elevated: #FFFFFF;
+  --color-border-subtle: #E4DFD3;
+  --color-border-strong: #CFC8B8;
+
+  --color-ink: #15211B;
+  --color-ink-muted: #4E5D55;
+  --color-ink-soft: #718077;
+
+  --color-forest: #0F3D2E;
+  --color-forest-hover: #0A2A20;
+  --color-forest-soft: #EAF3EE;
+  --color-forest-ring: #2B6E57;
+
+  --color-teak: #B85D32;
+  --color-teak-hover: #9C4B24;
+  --color-teak-soft: #FBF1EB;
+
+  --color-gold: #C9922A;
+  --color-whatsapp: #187942;
+  --color-whatsapp-hover: #136135;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
   }
 
   h1, h2, .font-display {
     font-family: var(--font-display);
+  }
+
+  button:not(:disabled),
+  a[href],
+  select:not(:disabled) {
+    cursor: pointer;
   }
 }
 
@@ -28,9 +52,98 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Accessible custom range slider matching forest green accent */
+/* Custom sleek range slider */
 input[type="range"].kerala-range {
-  accent-color: #1E4D3B;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: #DFD9CC;
+  outline: none;
+}
+
+input[type="range"].kerala-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #0F3D2E;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(15, 61, 46, 0.3);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].kerala-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].kerala-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #0F3D2E;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(15, 61, 46, 0.3);
+  cursor: pointer;
+}
+
+/* Hide scrollbars cleanly for horizontal chip ribbons */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle luxury elevation utilities */
+.shadow-luxury-sm {
+  box-shadow: 0 2px 10px -2px rgba(21, 33, 27, 0.06), 0 1px 3px -1px rgba(21, 33, 27, 0.04);
+}
+
+.shadow-luxury-md {
+  box-shadow: 0 14px 32px -12px rgba(21, 33, 27, 0.14), 0 4px 12px -4px rgba(21, 33, 27, 0.06);
+}
+
+.shadow-luxury-lg {
+  box-shadow: 0 24px 56px -18px rgba(15, 61, 46, 0.22), 0 8px 20px -8px rgba(21, 33, 27, 0.08);
+}
+
+/* Entrance micro-animations */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Lightbox / dialog backdrop polish */
+dialog::backdrop {
+  background: rgba(15, 29, 23, 0.52);
+  backdrop-filter: blur(4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
