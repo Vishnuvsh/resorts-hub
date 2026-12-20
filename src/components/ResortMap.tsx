@@ -8,7 +8,7 @@ import {
   useAdvancedMarkerRef,
   type MapMouseEvent,
 } from '@vis.gl/react-google-maps';
-import { ExternalLink, MapPin } from 'lucide-react';
+import { ExternalLink, MapPin, Navigation } from 'lucide-react';
 import type { Coordinates } from '../types/resort';
 
 interface ResortMapProps {
@@ -35,7 +35,6 @@ function ResortMarkerWithInfo({
 }) {
   const [infoOpen, setInfoOpen] = useState(!interactivePicker);
   const [markerRef, marker] = useAdvancedMarkerRef();
-
   const googleMapsDirectionsUrl = `https://www.google.com/maps/search/?api=1&query=${coordinates.lat},${coordinates.lng}`;
 
   return (
@@ -46,7 +45,7 @@ function ResortMarkerWithInfo({
         title={resortName}
         onClick={() => setInfoOpen((prev) => !prev)}
       >
-        <Pin background="#1E4D3B" borderColor="#123024" glyphColor="#FBFBF8" scale={1.15} />
+        <Pin background="#0F3D2E" borderColor="#0A2A20" glyphColor="#F9F7F2" scale={1.15} />
       </AdvancedMarker>
       {infoOpen && marker && !interactivePicker && (
         <InfoWindow
@@ -54,14 +53,14 @@ function ResortMarkerWithInfo({
           maxWidth={240}
           onCloseClick={() => setInfoOpen(false)}
         >
-          <div className="p-1 text-[#1C2520]">
+          <div className="p-1 text-[#15211B]">
             <p className="font-semibold text-sm leading-snug">{resortName}</p>
-            <p className="text-xs text-[#57635B] mt-0.5">{locationLabel}</p>
+            <p className="text-xs text-[#4E5D55] mt-0.5">{locationLabel}</p>
             <a
               href={googleMapsDirectionsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 mt-2 text-xs font-medium text-[#1E4D3B] hover:underline"
+              className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-[#0F3D2E] hover:underline"
             >
               Open in Google Maps
               <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -81,6 +80,7 @@ export function ResortMap({
   onPickCoordinates,
   heightClassName = 'h-[340px]',
 }: ResortMapProps) {
+  const [failed, setFailed] = useState(false);
   const handleMapClick = (event: MapMouseEvent) => {
     if (!interactivePicker || !onPickCoordinates) return;
     const latLng = event.detail.latLng;
@@ -93,23 +93,26 @@ export function ResortMap({
 
   const directionsHref = `https://www.google.com/maps/search/?api=1&query=${coordinates.lat},${coordinates.lng}`;
 
-  if (!MAPS_API_KEY) {
+  if (!MAPS_API_KEY || failed) {
     return (
       <div
-        className={`${heightClassName} w-full rounded-xl border border-[#E4E2DA] bg-[#F2F4F0] flex flex-col items-center justify-center p-6 text-center`}
+        className={`${heightClassName} w-full rounded-2xl border border-[#E4DFD3] bg-gradient-to-br from-[#EAF3EE] via-[#F2EFE7] to-[#E8EFE9] flex flex-col items-center justify-center p-6 text-center shadow-luxury-sm`}
       >
-        <MapPin className="w-7 h-7 text-[#1E4D3B] mb-2" aria-hidden="true" />
-        <p className="text-sm font-semibold text-[#1C2520]">{resortName}</p>
-        <p className="text-xs text-[#57635B] mt-1">
-          {locationLabel} ({coordinates.lat.toFixed(4)}° N, {coordinates.lng.toFixed(4)}° E)
+        <div className="w-12 h-12 rounded-2xl bg-[#0F3D2E] text-[#E8C88A] flex items-center justify-center mb-3 shadow-luxury-sm">
+          <MapPin className="w-6 h-6" aria-hidden="true" />
+        </div>
+        <p className="font-display text-lg font-semibold text-[#15211B]">{resortName}</p>
+        <p className="text-xs sm:text-sm text-[#4E5D55] mt-1 tabular-nums">
+          {locationLabel} · {coordinates.lat.toFixed(4)}° N, {coordinates.lng.toFixed(4)}° E
         </p>
         <a
           href={directionsHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#1E4D3B] underline"
+          className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0F3D2E] hover:bg-[#0A2A20] text-white text-xs sm:text-sm font-semibold transition-colors shadow-luxury-sm"
         >
-          View exact coordinates on Google Maps
+          <Navigation className="w-4 h-4" aria-hidden="true" />
+          Open Google Maps Directions
           <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
         </a>
       </div>
@@ -119,13 +122,12 @@ export function ResortMap({
   return (
     <div className="space-y-2.5">
       <div
-        className={`${heightClassName} w-full rounded-xl overflow-hidden border border-[#E4E2DA] bg-[#F2F4F0]`}
+        className={`${heightClassName} w-full rounded-2xl overflow-hidden border border-[#E4DFD3] bg-[#F2EFE7] shadow-luxury-sm`}
       >
-        <APIProvider apiKey={MAPS_API_KEY} libraries={['marker']} language="en" region="IN">
+        <APIProvider apiKey={MAPS_API_KEY} onError={() => setFailed(true)} libraries={['marker']} language="en" region="IN">
           <GoogleMap
             mapId="DEMO_MAP_ID"
             defaultCenter={coordinates}
-            center={coordinates}
             defaultZoom={interactivePicker ? 8 : 12}
             gestureHandling="cooperative"
             streetViewControl={false}
@@ -143,7 +145,7 @@ export function ResortMap({
           </GoogleMap>
         </APIProvider>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#57635B]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4E5D55]">
         <span className="tabular-nums">
           Coordinates: {coordinates.lat.toFixed(4)}° N, {coordinates.lng.toFixed(4)}° E
         </span>
@@ -151,7 +153,7 @@ export function ResortMap({
           href={directionsHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-medium text-[#1E4D3B] hover:underline"
+          className="inline-flex items-center gap-1.5 font-semibold text-[#0F3D2E] hover:underline"
         >
           Get Directions
           <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
