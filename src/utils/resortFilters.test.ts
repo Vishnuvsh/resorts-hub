@@ -131,7 +131,7 @@ test('validateInquiryPayload rejects invalid dates/phones and accepts clean payl
     groupType: 'Family Friendly',
     roomType: 'Two-Bedroom Family Villa',
     message: 'Requesting early check-in and evening campfire.',
-  });
+  }, undefined, '2026-12-01');
   assert.equal(valid.valid, true);
 });
 
