@@ -1,3 +1,4 @@
+import { calendarDay, keralaToday } from './stay';
 import {
   GROUP_TYPES,
   KERALA_DISTRICTS,
@@ -9,8 +10,8 @@ import {
 } from '../types/resort';
 
 export const PRICE_BOUNDS = {
-  min: 2000,
-  max: 25000,
+  min: 500,
+  max: 250000,
   step: 500,
 } as const;
 
@@ -188,7 +189,11 @@ export interface ValidationResult {
   errors: Record<string, string>;
 }
 
-export function validateInquiryPayload(input: InquiryFormInput): ValidationResult {
+export function validateInquiryPayload(
+  input: InquiryFormInput,
+  resort?: Pick<Resort, 'maxGuests' | 'rooms' | 'groupTypes'>,
+  today = keralaToday()
+): ValidationResult {
   const errors: Record<string, string> = {};
 
   const name = input.guestName.trim();
@@ -197,7 +202,7 @@ export function validateInquiryPayload(input: InquiryFormInput): ValidationResul
   }
 
   const phone = input.guestPhone.trim();
-  if (!PHONE_REGEX.test(phone)) {
+  if (!PHONE_REGEX.test(phone) || phone.replace(/\D/g, '').length < 7) {
     errors.guestPhone = 'Enter a valid phone number (e.g. +91 98470 12345).';
   }
 
@@ -206,27 +211,23 @@ export function validateInquiryPayload(input: InquiryFormInput): ValidationResul
     errors.guestEmail = 'Enter a valid email address.';
   }
 
-  if (!input.checkIn || input.checkIn.length < 8) {
-    errors.checkIn = 'Select a check-in date.';
+  if (calendarDay(input.checkIn) === null || input.checkIn < today) {
+    errors.checkIn = 'Choose today or a future check-in date in Kerala.';
+  }
+  if (calendarDay(input.checkOut) === null || input.checkOut <= input.checkIn) {
+    errors.checkOut = 'Choose a check-out date after check-in.';
+  }
+  const capacity = resort?.maxGuests ?? 200;
+  if (!Number.isInteger(input.guests) || input.guests < 1 || input.guests > capacity) {
+    errors.guests = 'Enter a whole guest count between 1 and ' + capacity + '.';
   }
 
-  if (!input.checkOut || input.checkOut.length < 8) {
-    errors.checkOut = 'Select a check-out date.';
-  }
-
-  if (input.checkIn && input.checkOut && input.checkOut <= input.checkIn) {
-    errors.checkOut = 'Check-out date must be after check-in date.';
-  }
-
-  if (!Number.isFinite(input.guests) || input.guests < 1 || input.guests > 200) {
-    errors.guests = 'Guest count must be between 1 and 200.';
-  }
-
-  if (!GROUP_TYPES.includes(input.groupType)) {
+  if (!(resort?.groupTypes ?? GROUP_TYPES).includes(input.groupType)) {
     errors.groupType = 'Choose a valid group category.';
   }
 
-  if (!input.roomType.trim() || input.roomType.trim().length > 100) {
+  if (input.roomType.trim().length < 2 || input.roomType.trim().length > 100 ||
+      (resort && !resort.rooms.some(room => room.name === input.roomType))) {
     errors.roomType = 'Select a room category.';
   }
 
@@ -282,7 +283,7 @@ export function validateResortPayload(input: ResortFormInput): ValidationResult 
   if (!Number.isFinite(input.startingPrice) || input.startingPrice < 500 || input.startingPrice > 250000) {
     errors.startingPrice = 'Starting price must be between ₹500 and ₹2,50,000.';
   }
-  if (!Number.isFinite(input.maxGuests) || input.maxGuests < 2 || input.maxGuests > 200) {
+  if (!Number.isInteger(input.maxGuests) || input.maxGuests < 2 || input.maxGuests > 200) {
     errors.maxGuests = 'Maximum guest capacity must be between 2 and 200.';
   }
   if (input.groupTypes.length < 1 || input.groupTypes.length > 4) {
@@ -298,9 +299,13 @@ export function validateResortPayload(input: ResortFormInput): ValidationResult 
     errors.rooms = 'Add at least one room category (max 10).';
   } else {
     const invalidRoom = input.rooms.find(
-      (r) => !r.name.trim() || !Number.isFinite(r.pricePerNight) || r.pricePerNight < 500 || r.capacity < 1
+      (r) => r.name.trim().length < 2 || r.name.trim().length > 100 || !Number.isFinite(r.pricePerNight) ||
+        r.pricePerNight < 500 || r.pricePerNight > 250000 || !Number.isInteger(r.capacity) ||
+        r.capacity < 1 || r.capacity > input.maxGuests
     );
-    if (invalidRoom) {
+    if (new Set(input.rooms.map(room => room.name.trim().toLowerCase())).size !== input.rooms.length) {
+      errors.rooms = 'Give each room category a distinct name.';
+    } else if (invalidRoom) {
       errors.rooms = 'Every room type needs a name, valid capacity, and nightly rate (≥ ₹500).';
     }
   }
