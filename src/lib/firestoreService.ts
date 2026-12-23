@@ -7,15 +7,40 @@ import {
   limit,
   query,
   serverTimestamp,
+  runTransaction,
+  startAfter,
+  type Query,
+  type DocumentData,
+  type QueryDocumentSnapshot,
   setDoc,
   updateDoc,
   where,
   type Timestamp,
-} from 'firebase/firestore';
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import { auth, db, handleFirestoreError, OperationType, storage } from './firebase';
+} from 'firebase/firestore/lite';
+import { auth, db, handleFirestoreError, OperationType } from './firebase';
 import type { Inquiry, InquiryStatus, Resort, UserProfile } from '../types/resort';
 import { slugifyResortId, type InquiryFormInput, type ResortFormInput } from '../utils/resortFilters';
+
+import { isResort } from '../utils/accountData';
+
+async function readPages(base: Query<DocumentData>) {
+  const results: QueryDocumentSnapshot<DocumentData>[] = [];
+  const pageSize = 50;
+  let cursor: QueryDocumentSnapshot<DocumentData> | undefined;
+  while (true) {
+    const page = await getDocs(cursor ? query(base, startAfter(cursor), limit(pageSize)) : query(base, limit(pageSize)));
+    results.push(...page.docs);
+    if (page.size < pageSize) return results;
+    cursor = page.docs[page.size - 1];
+  }
+}
+
+export async function fetchCatalogAdmin(uid: string): Promise<boolean> {
+  const identity = auth.currentUser;
+  if (identity?.uid !== uid || !identity.emailVerified) return false;
+  const token = await identity.getIdTokenResult();
+  return token.claims.admin === true || (await getDoc(doc(db, 'admins', uid))).exists();
+}
 
 function timestampToIso(val: unknown): string {
   if (!val) return new Date().toISOString();
@@ -27,7 +52,6 @@ function timestampToIso(val: unknown): string {
 }
 
 export async function upsertUserProfile(profile: UserProfile): Promise<void> {
-  const path = `users/${profile.uid}`;
   try {
     const userRef = doc(db, 'users', profile.uid);
     const snap = await getDoc(userRef);
@@ -50,7 +74,7 @@ export async function upsertUserProfile(profile: UserProfile): Promise<void> {
       });
     }
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
+    handleFirestoreError(error, OperationType.WRITE);
   }
 }
 
@@ -59,11 +83,10 @@ export async function fetchFirestoreResorts(): Promise<Resort[]> {
   try {
     const q = query(
       collection(db, path),
-      where('startingPrice', '>=', 500),
-      limit(50)
+      where('startingPrice', '>=', 500)
     );
-    const snap = await getDocs(q);
-    return snap.docs.map((docSnap) => {
+    const docs = await readPages(q);
+    return docs.map((docSnap) => {
       const data = docSnap.data();
       return {
         id: docSnap.id,
@@ -74,7 +97,7 @@ export async function fetchFirestoreResorts(): Promise<Resort[]> {
         description: String(data.description || ''),
         vibe: String(data.vibe || ''),
         startingPrice: Number(data.startingPrice || 5000),
-        rating: Number(data.rating || 4.7),
+        rating: Number(data.rating ?? 0),
         reviewCount: Number(data.reviewCount || 0),
         maxGuests: Number(data.maxGuests || 12),
         petFriendly: Boolean(data.petFriendly),
@@ -93,22 +116,21 @@ export async function fetchFirestoreResorts(): Promise<Resort[]> {
         createdAt: timestampToIso(data.createdAt),
         updatedAt: timestampToIso(data.updatedAt),
       } as Resort;
-    });
+    }).filter(isResort);
   } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, path);
+    handleFirestoreError(error, OperationType.LIST);
   }
 }
 
+export function saveResortToFirestore(uid: string, input: ResortFormInput, existingId?: string): Promise<Resort>;
+export function saveResortToFirestore(uid: string, input: ResortFormInput, existingId: string, curated: Resort): Promise<Resort | null>;
 export async function saveResortToFirestore(
-  input: ResortFormInput,
-  existingId?: string
-): Promise<Resort> {
-  const uid = auth.currentUser?.uid;
-  if (!uid) {
+  uid: string, input: ResortFormInput, existingId?: string, curated?: Resort
+): Promise<Resort | null> {
+  if (auth.currentUser?.uid !== uid) {
     throw new Error('Sign in with Google to publish resorts to Firestore.');
   }
   const resortId = existingId || slugifyResortId(input.name);
-  const path = `resorts/${resortId}`;
 
   const sanitizedPayload = {
     name: input.name.trim().slice(0, 120),
@@ -118,11 +140,11 @@ export async function saveResortToFirestore(
     description: input.description.trim().slice(0, 2000),
     vibe: input.vibe.trim().slice(0, 300),
     startingPrice: Number(input.startingPrice),
-    rating: 4.8,
-    reviewCount: 1,
+    rating: curated?.rating ?? 0,
+    reviewCount: curated?.reviewCount ?? 0,
     maxGuests: Number(input.maxGuests),
     petFriendly: Boolean(input.petFriendly),
-    featured: false,
+    featured: curated?.featured ?? false,
     groupTypes: input.groupTypes.slice(0, 4),
     amenities: input.amenities.slice(0, 20),
     activities: input.activities.slice(0, 20),
@@ -140,67 +162,41 @@ export async function saveResortToFirestore(
 
   try {
     const resortRef = doc(db, 'resorts', resortId);
-    const existingSnap = existingId ? await getDoc(resortRef) : null;
-
-    if (existingSnap && existingSnap.exists()) {
-      await updateDoc(resortRef, {
-        name: sanitizedPayload.name,
-        district: sanitizedPayload.district,
-        locationLabel: sanitizedPayload.locationLabel,
-        tagline: sanitizedPayload.tagline,
-        description: sanitizedPayload.description,
-        vibe: sanitizedPayload.vibe,
-        startingPrice: sanitizedPayload.startingPrice,
-        maxGuests: sanitizedPayload.maxGuests,
-        petFriendly: sanitizedPayload.petFriendly,
-        groupTypes: sanitizedPayload.groupTypes,
-        amenities: sanitizedPayload.amenities,
-        activities: sanitizedPayload.activities,
-        tags: sanitizedPayload.tags,
-        images: sanitizedPayload.images,
-        rooms: sanitizedPayload.rooms,
-        contactPhone: sanitizedPayload.contactPhone,
-        whatsappNumber: sanitizedPayload.whatsappNumber,
-        coordinates: sanitizedPayload.coordinates,
-        updatedAt: serverTimestamp(),
-      });
-    } else {
-      await setDoc(resortRef, {
-        ...sanitizedPayload,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    }
-
-    return {
-      id: resortId,
-      ...sanitizedPayload,
-      source: 'firestore',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
+    return await runTransaction(db, async transaction => {
+      const snapshot = await transaction.get(resortRef);
+      const now = new Date().toISOString();
+      if (snapshot.exists()) {
+        if (curated) return null;
+        if (!existingId) throw new Error('This listing already exists.');
+        const previous = snapshot.data();
+        const { ownerId, rating, reviewCount, featured, ...mutable } = sanitizedPayload;
+        transaction.update(resortRef, { ...mutable, updatedAt: serverTimestamp() });
+        return { ...mutable, ownerId: previous.ownerId, rating: previous.rating, reviewCount: previous.reviewCount,
+          featured: previous.featured, id: resortId, source: 'firestore', createdAt: timestampToIso(previous.createdAt), updatedAt: now };
+      }
+      if (existingId && !curated) throw new Error('This listing is no longer available.');
+      transaction.set(resortRef, { ...sanitizedPayload, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      return { ...sanitizedPayload, id: resortId, source: 'firestore', createdAt: now, updatedAt: now };
+    });
   } catch (error) {
-    handleFirestoreError(error, existingId ? OperationType.UPDATE : OperationType.CREATE, path);
+    handleFirestoreError(error, existingId ? OperationType.UPDATE : OperationType.CREATE);
   }
 }
 
 export async function deleteResortFromFirestore(resortId: string): Promise<void> {
-  const path = `resorts/${resortId}`;
   try {
     await deleteDoc(doc(db, 'resorts', resortId));
   } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, path);
+    handleFirestoreError(error, OperationType.DELETE);
   }
 }
 
 export async function fetchUserFavoriteIds(uid: string): Promise<string[]> {
-  const path = `users/${uid}/favorites`;
   try {
-    const q = query(collection(db, 'users', uid, 'favorites'), limit(50));
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => d.id);
+    const docs = await readPages(collection(db, 'users', uid, 'favorites'));
+    return docs.map((d) => d.id);
   } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, path);
+    handleFirestoreError(error, OperationType.LIST);
   }
 }
 
@@ -209,36 +205,37 @@ export async function toggleUserFavoriteInFirestore(
   resort: Resort,
   shouldSave: boolean
 ): Promise<void> {
-  const path = `users/${uid}/favorites/${resort.id}`;
   try {
     const favRef = doc(db, 'users', uid, 'favorites', resort.id);
     if (shouldSave) {
-      await setDoc(favRef, {
-        resortId: resort.id,
-        resortName: resort.name.slice(0, 120),
-        district: resort.district,
-        startingPrice: resort.startingPrice,
-        thumbnail: (resort.images[0] || '').slice(0, 500),
-        savedAt: serverTimestamp(),
+      await runTransaction(db, async transaction => {
+        if ((await transaction.get(favRef)).exists()) return;
+        transaction.set(favRef, {
+          resortId: resort.id,
+          resortName: resort.name.slice(0, 120),
+          district: resort.district,
+          startingPrice: resort.startingPrice,
+          thumbnail: (resort.images[0] || '').slice(0, 500),
+          savedAt: serverTimestamp(),
+        });
       });
     } else {
       await deleteDoc(favRef);
     }
   } catch (error) {
-    handleFirestoreError(error, shouldSave ? OperationType.CREATE : OperationType.DELETE, path);
+    handleFirestoreError(error, shouldSave ? OperationType.CREATE : OperationType.DELETE);
   }
 }
 
 export async function submitInquiryToFirestore(
+  uid: string,
   resort: Resort,
   input: InquiryFormInput
 ): Promise<Inquiry> {
-  const uid = auth.currentUser?.uid;
-  if (!uid) {
+  if (auth.currentUser?.uid !== uid) {
     throw new Error('Authentication required for Firestore inquiry.');
   }
   const inquiryId = `inq-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-  const path = `inquiries/${inquiryId}`;
 
   try {
     await setDoc(doc(db, 'inquiries', inquiryId), {
@@ -282,7 +279,7 @@ export async function submitInquiryToFirestore(
       syncedToFirestore: true,
     };
   } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, path);
+    handleFirestoreError(error, OperationType.CREATE);
   }
 }
 
@@ -290,13 +287,13 @@ export async function fetchUserInquiries(uid: string): Promise<Inquiry[]> {
   const path = 'inquiries';
   try {
     const [guestSnap, ownerSnap] = await Promise.all([
-      getDocs(query(collection(db, path), where('userId', '==', uid), limit(50))),
-      getDocs(query(collection(db, path), where('resortOwnerId', '==', uid), limit(50))),
+      readPages(query(collection(db, path), where('userId', '==', uid))),
+      readPages(query(collection(db, path), where('resortOwnerId', '==', uid))),
     ]);
 
     const merged: Record<string, Inquiry> = {};
     for (const snap of [guestSnap, ownerSnap]) {
-      for (const docSnap of snap.docs) {
+      for (const docSnap of snap) {
         const d = docSnap.data();
         merged[docSnap.id] = {
           id: docSnap.id,
@@ -323,7 +320,7 @@ export async function fetchUserInquiries(uid: string): Promise<Inquiry[]> {
 
     return Object.values(merged).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, path);
+    handleFirestoreError(error, OperationType.LIST);
   }
 }
 
@@ -331,20 +328,24 @@ export async function updateInquiryStatusInFirestore(
   inquiryId: string,
   status: Exclude<InquiryStatus, 'pending'>
 ): Promise<void> {
-  const path = `inquiries/${inquiryId}`;
   try {
     await updateDoc(doc(db, 'inquiries', inquiryId), {
       status,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, path);
+    handleFirestoreError(error, OperationType.UPDATE);
   }
 }
 
 export async function uploadResortImageToStorage(file: File, uid: string): Promise<string> {
+  if (auth.currentUser?.uid !== uid) throw new Error('Sign in to upload property photos.');
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size < 1 || file.size > 5 * 1024 * 1024) {
+    throw new Error('Choose a JPEG, PNG or WebP image up to 5 MB.');
+  }
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
-  const storageRef = ref(storage, `resorts/${uid}/${Date.now()}-${safeName}`);
+  const { getStorage, getDownloadURL, ref, uploadBytes } = await import('firebase/storage');
+  const storageRef = ref(getStorage(auth.app), `resorts/${uid}/${Date.now()}-${safeName}`);
   await uploadBytes(storageRef, file);
   return getDownloadURL(storageRef);
 }
