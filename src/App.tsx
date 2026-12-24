@@ -538,35 +538,35 @@ function ResortDirectory({ user, authReady }: { user: UserProfile | null; authRe
                     alt="Kerala infinity pool resort overlooking misty Western Ghats hills at sunrise"
                     className="w-full h-full object-cover object-center"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-b from-[#0A251B]/72 via-[#0A251B]/52 to-[#0A251B]/82" />
+                  <div className="absolute inset-0 bg-linear-to-r from-[#09291f]/95 via-[#09291f]/70 to-[#09291f]/25" />
                 </div>
 
                 <div className="relative max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 lg:pt-20 pb-14 sm:pb-16 lg:pb-20">
-                  <div className="max-w-3xl mx-auto text-center animate-fade-up">
+                  <div className="max-w-2xl animate-fade-up">
                     <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-semibold text-[#F6E6C6] mb-5">
                       <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                       {allResorts.length} handpicked stays across {activeDistrictCount} Kerala districts
                     </span>
 
                     <h1 className="font-display text-4xl sm:text-5xl lg:text-[58px] font-semibold text-white leading-[1.08] tracking-tight text-balance">
-                      Handpicked Kerala resorts, minus the endless calls.
+                      Find your stay in Kerala.
                     </h1>
 
-                    <p className="mt-4 text-base sm:text-lg text-white/88 leading-relaxed max-w-[58ch] mx-auto">
-                      Pick your district, group vibe, and must-haves—compare shortlisted stays side by side, estimate room costs, and message hosts directly on WhatsApp.
+                    <p className="mt-4 text-base sm:text-lg text-white leading-relaxed max-w-[46ch]">
+                      Compare resorts for your group, estimate your stay, and chat directly with hosts on WhatsApp.
                     </p>
                   </div>
 
                   {/* Unified Floating Search Capsule — 3 Simple Questions */}
-                  <div className="mt-9 max-w-[1040px] mx-auto bg-white rounded-3xl sm:rounded-full p-2.5 sm:p-2 shadow-luxury-lg border border-white/60 animate-fade-up">
-                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-0 items-center">
+                  <div className="mt-7 max-w-[1040px] bg-white rounded-2xl p-3 shadow-luxury-lg animate-fade-up">
+                    <div className="grid grid-cols-2 lg:grid-cols-12 gap-2 items-center">
                       {/* 1. Where / Search */}
-                      <div className="sm:col-span-5 relative px-4 py-2.5 sm:border-r border-[#E4DFD3]">
+                      <div className="col-span-2 lg:col-span-5 relative rounded-lg bg-[#F6F7F3] px-3 py-2.5 focus-within:ring-2 focus-within:ring-[#37654E]">
                         <label
                           htmlFor="hero-resort-search"
                           className="block text-[11px] font-bold uppercase tracking-wider text-[#0F3D2E] mb-0.5"
                         >
-                          Where or what?
+                          Destination or amenity
                         </label>
                         <div className="relative flex items-center">
                           <Search className="w-4 h-4 text-[#718077] mr-2 shrink-0" aria-hidden="true" />
@@ -593,7 +593,7 @@ function ResortDirectory({ user, authReady }: { user: UserProfile | null; authRe
                       </div>
 
                       {/* 2. Who's going? */}
-                      <div className="sm:col-span-3 px-4 py-2.5 sm:border-r border-[#E4DFD3]">
+                      <div className="lg:col-span-2 rounded-lg bg-[#F6F7F3] px-3 py-2.5 focus-within:ring-2 focus-within:ring-[#37654E]">
                         <label
                           htmlFor="hero-group-select"
                           className="block text-[11px] font-bold uppercase tracking-wider text-[#0F3D2E] mb-0.5"
@@ -620,14 +620,15 @@ function ResortDirectory({ user, authReady }: { user: UserProfile | null; authRe
                       </div>
 
                       {/* 3. Guests stepper */}
-                      <div className="sm:col-span-2 px-4 py-2">
+                      <div className="lg:col-span-3 px-2 py-1">
                         <span className="block text-[11px] font-bold uppercase tracking-wider text-[#0F3D2E] mb-0.5">
                           Guests
                         </span>
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
-                            onClick={() => setFilters({ ...filters, minGuests: Math.max(1, filters.minGuests - 2) })}
+                            disabled={filters.minGuests <= 1}
+                            onClick={() => setFilters({ ...filters, minGuests: Math.max(1, filters.minGuests - 1) })}
                             aria-label="Decrease guests"
                             className="w-6 h-6 rounded-full border border-[#E4DFD3] bg-[#F9F7F2] hover:bg-[#EAF3EE] flex items-center justify-center text-[#15211B]"
                           >
@@ -638,7 +639,8 @@ function ResortDirectory({ user, authReady }: { user: UserProfile | null; authRe
                           </span>
                           <button
                             type="button"
-                            onClick={() => setFilters({ ...filters, minGuests: Math.min(200, filters.minGuests + 2) })}
+                            disabled={filters.minGuests >= 200}
+                            onClick={() => setFilters({ ...filters, minGuests: Math.min(200, filters.minGuests + 1) })}
                             aria-label="Increase guests"
                             className="w-6 h-6 rounded-full border border-[#E4DFD3] bg-[#F9F7F2] hover:bg-[#EAF3EE] flex items-center justify-center text-[#15211B]"
                           >
@@ -648,7 +650,7 @@ function ResortDirectory({ user, authReady }: { user: UserProfile | null; authRe
                       </div>
 
                       {/* CTA */}
-                      <div className="sm:col-span-2 p-1">
+                      <div className="col-span-2">
                         <button
                           type="button"
                           onClick={scrollToCatalog}
