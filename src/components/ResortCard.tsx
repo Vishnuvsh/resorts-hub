@@ -44,7 +44,7 @@ export function ResortCard({ resort, isSaved, onSelect, onToggleSave }: ResortCa
       className="group relative flex flex-col bg-white border border-[#E4DFD3] rounded-2xl overflow-hidden shadow-luxury-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-luxury-md hover:border-[#CFC8B8]"
     >
       {/* Image Stage with Inline Mini-Gallery */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F2EFE7]">
+      <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#F2EFE7]">
         <button
           type="button"
           onClick={() => onSelect(resort.id)}
@@ -108,16 +108,9 @@ export function ResortCard({ resort, isSaved, onSelect, onToggleSave }: ResortCa
               <ChevronRight className="w-4 h-4" />
             </button>
 
-            <div className="absolute bottom-3 inset-x-0 flex items-center justify-center gap-1.5 pointer-events-none">
-              {photos.slice(0, 5).map((_, idx) => (
-                <span
-                  key={idx}
-                  className={`h-1.5 rounded-full transition-all ${
-                    idx === photoIdx ? 'w-4 bg-white' : 'w-1.5 bg-white/60'
-                  }`}
-                />
-              ))}
-            </div>
+            <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-black/65 px-2.5 py-1 text-xs font-semibold tabular-nums text-white" aria-live="polite">
+              <span className="sr-only">Photo </span>{photoIdx + 1} / {photos.length}
+            </span>
           </>
         )}
       </div>
@@ -148,7 +141,7 @@ export function ResortCard({ resort, isSaved, onSelect, onToggleSave }: ResortCa
         </div>
 
         {/* Title */}
-        <h3 className="font-display text-[19px] font-semibold leading-snug text-[#15211B] mb-1.5">
+        <h3 className="font-display text-2xl font-semibold leading-tight tracking-tight text-[#15211B] mb-2">
           <button
             type="button"
             onClick={() => onSelect(resort.id)}
@@ -167,7 +160,7 @@ export function ResortCard({ resort, isSaved, onSelect, onToggleSave }: ResortCa
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#4E5D55] mb-3.5">
           <span className="inline-flex items-center gap-1 font-medium text-[#15211B] tabular-nums">
             <Users className="w-3.5 h-3.5 text-[#0F3D2E]" aria-hidden="true" />
-            Up to {resort.maxGuests}
+            Up to {resort.maxGuests} guests
           </span>
           <span aria-hidden="true">·</span>
           <span className="truncate">
@@ -204,7 +197,7 @@ export function ResortCard({ resort, isSaved, onSelect, onToggleSave }: ResortCa
         </div>
 
         {/* Pricing Footer + Instant WhatsApp & View CTA */}
-        <div className="mt-auto pt-4 border-t border-[#ECE7DC] flex items-center justify-between gap-2.5">
+        <div className="mt-auto -mx-5 -mb-5 px-5 py-4 bg-[#F7F8F3] border-t border-[#E2E6DA] flex flex-wrap items-center justify-between gap-2.5">
           <div>
             <span className="block text-[11px] font-medium text-[#718077]">Starts from</span>
             <div className="flex items-baseline gap-1">
@@ -222,16 +215,17 @@ export function ResortCard({ resort, isSaved, onSelect, onToggleSave }: ResortCa
               rel="noopener noreferrer"
               aria-label={`Message ${resort.name} on WhatsApp`}
               title="Message host on WhatsApp"
-              className="w-10 h-10 rounded-full bg-[#EAF5EE] hover:bg-[#187942] text-[#187942] hover:text-white flex items-center justify-center transition-colors border border-[#C6E3D1]"
+              className="size-11 rounded-full bg-white hover:bg-[#187942] text-[#187942] hover:text-white flex items-center justify-center transition-colors border border-[#C6E3D1]"
             >
               <MessageCircle className="w-4 h-4" aria-hidden="true" />
             </a>
             <button
               type="button"
               onClick={() => onSelect(resort.id)}
-              className="px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#0F3D2E] hover:bg-[#0A2A20] rounded-full transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F3D2E]"
+              className="inline-flex min-h-11 items-center gap-1 px-4 text-sm font-semibold text-white bg-[#0F3D2E] hover:bg-[#0A2A20] rounded-full transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F3D2E]"
             >
               View Stay
+              <ChevronRight className="size-4" aria-hidden="true" />
             </button>
           </div>
         </div>
