@@ -119,6 +119,38 @@ function ResortDirectory({ user, authReady }: { user: UserProfile | null; authRe
   const [authLoading, setAuthLoading] = useState(false);
   const [authMessage, setAuthMessage] = useState<string | null>(null);
 
+  const accountDialog = useRef<HTMLDialogElement>(null);
+  const [register, setRegister] = useState(false);
+  const [accountError, setAccountError] = useState('');
+  function openAccount() {
+    setRegister(false);
+    setAccountError('');
+    accountDialog.current?.showModal();
+  }
+  async function submitAccount(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (authLoading) return;
+    const data = new FormData(event.currentTarget);
+    setAuthLoading(true);
+    setAccountError('');
+    try {
+      await (await loadAuth()).emailAccount(String(data.get('email')).trim(), String(data.get('password')), register);
+      accountDialog.current?.close();
+    } catch (error) {
+      const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
+      const messages: Record<string, string> = {
+        'auth/operation-not-allowed': 'Email accounts are disabled. Ask the project administrator to enable Email/Password in Firebase Authentication.',
+        'auth/email-already-in-use': 'This email already has an account. Select Log in to continue.',
+        'auth/weak-password': 'Choose a stronger password and try again.',
+        'auth/network-request-failed': 'Check your connection and try again.',
+        'auth/too-many-requests': 'Too many attempts. Please try again later.',
+        'auth/invalid-credential': 'Check your email and password and try again.',
+      };
+      setAccountError(messages[code] || 'Could not complete your request. Check your details and try again.');
+    } finally {
+      setAuthLoading(false);
+    }
+  }
   const [firestoreResorts, setFirestoreResorts] = useState<Resort[]>([]);
   const [catalogState, setCatalogState] = useState<'loading' | 'ready' | 'offline'>('loading');
   const [canManageCatalog, setCanManageCatalog] = useState(false);
@@ -507,12 +539,26 @@ function ResortDirectory({ user, authReady }: { user: UserProfile | null; authRe
         user={user}
         authLoading={authLoading || !authReady}
         onNavigate={handleNavigate}
-        onSignIn={handleSignIn}
+        onSignIn={openAccount}
         onSignOut={handleSignOut}
       />
 
       {authMessage && (
         <div role="status" className="bg-[#EAF3EE] border-b border-[#CFE0D6] px-4 py-2.5 text-center text-xs sm:text-sm text-[#15211B]">
+      <dialog ref={accountDialog} aria-labelledby="account-title" onClose={event => event.currentTarget.querySelector('form')?.reset()} className="m-auto w-[min(92vw,26rem)] rounded-3xl bg-white p-7 shadow-xl backdrop:bg-black/50">
+        <div className="flex items-center justify-between mb-5">
+          <h2 id="account-title" className="font-display text-3xl">{register ? 'Create an account' : 'Log in'}</h2>
+          <button type="button" aria-label="Close account form" onClick={() => accountDialog.current?.close()}><X size={20} /></button>
+        </div>
+        <form onSubmit={submitAccount} className="grid gap-4">
+          <label className="grid gap-1 text-sm">Email address<input name="email" type="email" autoComplete="email" required className="border rounded-xl px-3 py-2" /></label>
+          <label className="grid gap-1 text-sm">Password<input key={String(register)} name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} minLength={register ? 6 : undefined} required className="border rounded-xl px-3 py-2" /></label>
+          {accountError && <p role="alert" className="text-sm text-red-800">{accountError}</p>}
+          <button disabled={authLoading} className="rounded-full bg-[#0F3D2E] py-3 font-semibold text-white">{authLoading ? 'Connecting…' : register ? 'Create account' : 'Log in'}</button>
+          <button type="button" disabled={authLoading} className="text-sm underline" onClick={() => { setRegister(!register); setAccountError(''); }}>{register ? 'Already registered? Log in' : 'New here? Register'}</button>
+          <button type="button" disabled={authLoading} className="border rounded-full py-2" onClick={() => { accountDialog.current?.close(); void handleSignIn(); }}>Continue with Google</button>
+        </form>
+      </dialog>
           <span>{authMessage}</span>{' '}
           <button
             type="button"
@@ -1157,7 +1203,7 @@ function ResortDirectory({ user, authReady }: { user: UserProfile | null; authRe
               canManageCatalog={canManageCatalog && catalogState === 'ready'}
               inquiries={ownedInquiries(inquiries, uid)}
               user={user}
-              onSignIn={handleSignIn}
+              onSignIn={openAccount}
               onSaveResort={handleSaveResort}
               onDeleteResort={handleDeleteResort}
               onUpdateInquiryStatus={handleUpdateInquiryStatus}

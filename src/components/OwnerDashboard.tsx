@@ -367,7 +367,7 @@ export function OwnerDashboard({
               onClick={onSignIn}
               className="px-5 py-3 text-sm font-semibold text-[#0F3D2E] bg-white hover:bg-[#F2EFE7] rounded-full transition-colors whitespace-nowrap cursor-pointer shadow-luxury-sm"
             >
-              Sign in with Google
+              Login / Register
             </button>
           ) : canManageCatalog ? (
             <button
