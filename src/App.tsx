@@ -22,6 +22,8 @@ import { FilterSidebar } from './components/FilterSidebar';
 import { Navbar } from './components/Navbar';
 import { ResortCard } from './components/ResortCard';
 import { ResortImage } from './components/ResortImage';
+import hillsPhoto from './assets/images/resort_munnar_hills_1796659412260.webp';
+import backwatersPhoto from './assets/images/resort_alleppey_backwaters_1796659404793.webp';
 import { SavedView } from './components/SavedView';
 import { RESORT_MEDIA, SEED_RESORTS } from './data/keralaResorts';
 import {
@@ -117,8 +119,6 @@ function ResortDirectory({ user, authReady }: { user: UserProfile | null; authRe
   }, [filterDrawerOpen]);
 
   const [authLoading, setAuthLoading] = useState(false);
-  const [authMessage, setAuthMessage] = useState<string | null>(null);
-
   const accountDialog = useRef<HTMLDialogElement>(null);
   const [register, setRegister] = useState(false);
   const [accountError, setAccountError] = useState('');
@@ -151,6 +151,8 @@ function ResortDirectory({ user, authReady }: { user: UserProfile | null; authRe
       setAuthLoading(false);
     }
   }
+  const [authMessage, setAuthMessage] = useState<string | null>(null);
+
   const [firestoreResorts, setFirestoreResorts] = useState<Resort[]>([]);
   const [catalogState, setCatalogState] = useState<'loading' | 'ready' | 'offline'>('loading');
   const [canManageCatalog, setCanManageCatalog] = useState(false);
@@ -543,8 +545,6 @@ function ResortDirectory({ user, authReady }: { user: UserProfile | null; authRe
         onSignOut={handleSignOut}
       />
 
-      {authMessage && (
-        <div role="status" className="bg-[#EAF3EE] border-b border-[#CFE0D6] px-4 py-2.5 text-center text-xs sm:text-sm text-[#15211B]">
       <dialog ref={accountDialog} aria-labelledby="account-title" onClose={event => event.currentTarget.querySelector('form')?.reset()} className="m-auto w-[min(92vw,26rem)] rounded-3xl bg-white p-7 shadow-xl backdrop:bg-black/50">
         <div className="flex items-center justify-between mb-5">
           <h2 id="account-title" className="font-display text-3xl">{register ? 'Create an account' : 'Log in'}</h2>
@@ -559,6 +559,8 @@ function ResortDirectory({ user, authReady }: { user: UserProfile | null; authRe
           <button type="button" disabled={authLoading} className="border rounded-full py-2" onClick={() => { accountDialog.current?.close(); void handleSignIn(); }}>Continue with Google</button>
         </form>
       </dialog>
+      {authMessage && (
+        <div role="status" className="bg-[#EAF3EE] border-b border-[#CFE0D6] px-4 py-2.5 text-center text-xs sm:text-sm text-[#15211B]">
           <span>{authMessage}</span>{' '}
           <button
             type="button"
@@ -1052,18 +1054,19 @@ function ResortDirectory({ user, authReady }: { user: UserProfile | null; authRe
                 {filteredResorts.length === 0 ? (
                   <div
                     data-testid="empty-catalog-state"
-                    className="bg-white border border-[#E4DFD3] rounded-3xl p-12 text-center shadow-luxury-sm max-w-xl mx-auto my-6"
+                    className="grid sm:grid-cols-[2fr_3fr] overflow-hidden bg-white border border-[#E4DFD3] rounded-3xl shadow-luxury-sm max-w-4xl mx-auto my-6"
                   >
-                    <div className="w-12 h-12 rounded-2xl bg-[#FBF1EB] text-[#B85D32] flex items-center justify-center mx-auto mb-4">
-                      <Search className="w-5 h-5" aria-hidden="true" />
+                    <div className="relative h-40 sm:h-auto">
+                      <img src={hillsPhoto} alt="" className="absolute inset-0 h-full w-full object-cover" />
                     </div>
+                    <div className="p-6 sm:p-10">
                     <h3 className="font-display text-2xl font-semibold text-[#15211B]">
                       No stays match every filter
                     </h3>
                     <p className="text-sm text-[#4E5D55] mt-2 mb-6 leading-relaxed">
                       Try removing an amenity, increasing your nightly budget, or switching districts to see more Kerala resorts.
                     </p>
-                    <div className="flex flex-wrap justify-center gap-3">
+                    <div className="flex flex-wrap gap-3">
                       <button
                         type="button"
                         onClick={() => setFilterDrawerOpen(true)}
@@ -1078,6 +1081,7 @@ function ResortDirectory({ user, authReady }: { user: UserProfile | null; authRe
                       >
                         Reset All Filters
                       </button>
+                    </div>
                     </div>
                   </div>
                 ) : (
@@ -1100,7 +1104,7 @@ function ResortDirectory({ user, authReady }: { user: UserProfile | null; authRe
 
               {/* Feature Spotlight Band — Clearly Highlights What Malabar Haven Does */}
               <section className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-                <div className="rounded-3xl bg-[#0F3D2E] text-white p-7 sm:p-10 lg:p-12 overflow-hidden relative shadow-luxury-md">
+                <div className="rounded-3xl bg-[#0F3D2E] bg-cover bg-center text-white p-7 sm:p-10 lg:p-12 overflow-hidden relative shadow-luxury-md" style={{ backgroundImage: `linear-gradient(110deg, rgba(8,43,32,.96), rgba(8,43,32,.82) 48%, rgba(8,43,32,.66)), url(${backwatersPhoto})` }}>
                   <div className="max-w-2xl mb-8">
                     <p className="text-xs font-bold uppercase tracking-widest text-[#E8C88A] mb-2">
                       Designed for Easy Group Planning
