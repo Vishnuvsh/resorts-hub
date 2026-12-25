@@ -239,8 +239,12 @@ function ResortDirectory({ user, authReady }: { user: UserProfile | null; authRe
     try {
       await (await loadAuth()).signIn();
     } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Sign-in cancelled.';
-      if (!msg.includes('popup-closed-by-user')) {
+      const code = error && typeof error === 'object' && 'code' in error ? error.code : '';
+      if (code === 'auth/unauthorized-domain') {
+        setAuthMessage(`Google Sign-In is unavailable on ${window.location.hostname}. Ask the project administrator to add this host to Firebase Authentication’s authorized domains.`);
+      } else if (code === 'auth/popup-blocked') {
+        setAuthMessage('Allow pop-ups for this site, then select Sign In again.');
+      } else if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
         setAuthMessage('Google Sign-In could not complete. You can continue browsing and saving locally.');
       }
     } finally {
