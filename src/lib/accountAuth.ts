@@ -1,4 +1,4 @@
-import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut } from 'firebase/auth';
 import { auth, googleProvider } from './firebase';
 import type { UserProfile } from '../types/resort';
 
@@ -10,4 +10,7 @@ export function observeAccount(listener: (user: UserProfile | null) => void) {
 }
 
 export function signIn() { return signInWithPopup(auth, googleProvider); }
+export function emailAccount(email: string, password: string, register: boolean) {
+  return register ? createUserWithEmailAndPassword(auth, email, password) : signInWithEmailAndPassword(auth, email, password);
+}
 export function signOutAccount() { return signOut(auth); }
