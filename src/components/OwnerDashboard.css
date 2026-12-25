@@ -1,0 +1,65 @@
+.owner-cover {
+  min-height: 19rem;
+  background: linear-gradient(95deg, #092e23 3%, #0a3025ed 32%, #10332665 65%, transparent),
+    url('../assets/images/hero_kerala_resort_1796659401681.webp') center 54% / cover;
+}
+
+.owner-stats > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  background: linear-gradient(120deg, white 50%, #f0f6f2);
+}
+
+.owner-stats svg {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  width: 2.7rem;
+  height: 2.7rem;
+  padding: .65rem;
+  margin: 0;
+  background: #e3eee8;
+  border-radius: 50%;
+}
+
+.owner-stats > div:nth-child(2) svg {
+  background: #faebdd;
+}
+
+.owner-stats p {
+  grid-row: 1;
+  margin: 0 0 .25rem;
+}
+
+.owner-empty {
+  background: linear-gradient(95deg, #fffdf7 35%, #fffdf7f2 48%, transparent 79%),
+    url('../assets/images/resort_munnar_hills_1796659412260.webp') center / cover;
+}
+
+@media (max-width: 700px) {
+  .owner-cover {
+    background-image: linear-gradient(0deg, #092e23 0%, #092e23cb 62%, #092e2333),
+      url('../assets/images/hero_kerala_resort_1796659401681.webp');
+    padding-top: 5rem;
+  }
+
+  .owner-empty {
+    background: #fffdf7;
+  }
+
+  .owner-stats > div {
+    padding: 1rem;
+  }
+
+  .owner-stats svg {
+    width: 2rem;
+    height: 2rem;
+    padding: .45rem;
+    grid-row: 1;
+  }
+
+  .owner-stats span {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

@@ -344,16 +344,16 @@ export function OwnerDashboard({
   return (
     <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Studio Header Card */}
-      <div className="rounded-3xl bg-[#0F3D2E] text-white p-7 sm:p-9 shadow-luxury-md flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div className="owner-cover rounded-3xl text-white p-7 sm:p-10 shadow-luxury-md flex flex-col items-start justify-end gap-5">
         <div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[#E8C88A] text-xs font-semibold mb-3">
             <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
             {user ? 'Cloud Host Studio' : 'Local Preview Mode'}
           </span>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-white tracking-tight">
+          <h1 className="font-display text-5xl sm:text-6xl font-semibold text-white tracking-tight">
             Owner Portal
           </h1>
-          <p className="text-sm sm:text-base text-white/80 mt-2 max-w-2xl leading-relaxed">
+          <p className="text-sm sm:text-base text-white/95 mt-3 max-w-md leading-relaxed break-words">
             {user
               ? `Signed in as ${user.displayName} (${user.email}). Listings and replies sync straight with Firestore.`
               : 'Add your resort, set room tariffs, and preview how guests see it. Sign in with Google to publish live.'}
@@ -392,7 +392,7 @@ export function OwnerDashboard({
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="owner-stats grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="bg-white border border-[#E4DFD3] rounded-2xl p-5 shadow-luxury-sm">
           <Building2 className="w-5 h-5 text-[#0F3D2E] mb-3" aria-hidden="true" />
           <span className="block text-xs font-medium text-[#4E5D55]">Listed Properties</span>
@@ -488,12 +488,12 @@ export function OwnerDashboard({
       {activeTab === 'properties' && (
         <div className="space-y-4">
           {resorts.length === 0 ? (
-            <div className="bg-white border border-[#E4DFD3] rounded-3xl p-12 text-center shadow-luxury-sm">
-              <div className="w-14 h-14 rounded-2xl bg-[#EAF3EE] text-[#0F3D2E] flex items-center justify-center mx-auto mb-4">
+            <div className="owner-empty border border-[#E4DFD3] rounded-3xl p-7 sm:p-10 shadow-luxury-sm">
+              <div className="w-12 h-12 rounded-2xl bg-[#EAF3EE] text-[#0F3D2E] flex items-center justify-center mb-4">
                 <Building2 className="w-6 h-6" aria-hidden="true" />
               </div>
               <h2 className="font-display text-2xl font-semibold text-[#15211B]">No properties yet</h2>
-              <p className="text-sm text-[#4E5D55] mt-2 mb-6 max-w-md mx-auto">
+              <p className="text-sm text-[#4E5D55] mt-2 mb-6 max-w-md">
                 Add your first Kerala resort listing with room categories, photos, and direct WhatsApp contact details.
               </p>
               <button
@@ -1130,3 +1130,4 @@ export function OwnerDashboard({
     </div>
   );
 }
+import './OwnerDashboard.css';
