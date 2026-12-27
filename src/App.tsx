@@ -736,68 +736,96 @@ function ResortDirectory({ user, authReady }: { user: UserProfile | null; authRe
               {/* Sticky Quick-Filter Ribbon — Effortless One-Tap Discovery */}
               <div className="sticky top-[72px] z-30 bg-[#F9F7F2]/96 backdrop-blur-md border-b border-[#E4DFD3]">
                 <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-3">
-                  <div className="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-                    {/* Group chips */}
-                    {GROUP_TYPES.map((groupType) => {
-                      const active = filters.groupTypes.includes(groupType);
-                      return (
-                        <button
-                          key={`ribbon-${groupType}`}
-                          type="button"
-                          onClick={() => handleToggleQuickGroup(groupType)}
-                          aria-pressed={active}
-                          className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-full border transition-all whitespace-nowrap shrink-0 ${
-                            active
-                              ? 'bg-[#0F3D2E] text-white border-[#0F3D2E] shadow-luxury-sm'
-                              : 'bg-white text-[#15211B] border-[#E4DFD3] hover:border-[#0F3D2E]/40 hover:bg-[#EAF3EE]/50'
-                          }`}
-                        >
-                          <GroupIcon
-                            groupType={groupType}
-                            className={`w-3.5 h-3.5 ${active ? 'text-[#E8C88A]' : 'text-[#0F3D2E]'}`}
-                          />
-                          {shortGroupLabel(groupType)}
-                        </button>
-                      );
-                    })}
+                  <div className="relative flex-1 min-w-0">
+                    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 pr-10">
+                      {/* Group chips */}
+                      {GROUP_TYPES.map((groupType) => {
+                        const active = filters.groupTypes.includes(groupType);
+                        return (
+                          <button
+                            key={`ribbon-${groupType}`}
+                            type="button"
+                            onClick={() => handleToggleQuickGroup(groupType)}
+                            aria-pressed={active}
+                            className={`inline-flex items-center gap-1.5 py-2 text-xs rounded-full border transition-all duration-200 active:scale-[0.95] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F3D2E] ${
+                              active
+                                ? 'pl-3.5 pr-2 bg-[#0F3D2E] text-white border-[#0F3D2E] font-semibold ring-2 ring-[#0F3D2E]/15 shadow-[0_6px_16px_-6px_rgba(15,61,46,0.55)] animate-chip-pop'
+                                : 'px-3.5 bg-white text-[#15211B] border-[#E0DAD0] font-semibold hover:-translate-y-[1px] hover:border-[#0F3D2E]/35 hover:shadow-luxury-sm'
+                            }`}
+                          >
+                            <GroupIcon
+                              groupType={groupType}
+                              className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#E8C88A]' : 'text-[#0F3D2E]'}`}
+                            />
+                            <span>{shortGroupLabel(groupType)}</span>
+                            {active && (
+                              <span className="ml-0.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-white/20 text-white" aria-hidden="true">
+                                <X className="w-2.5 h-2.5 stroke-[2.6]" />
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
 
-                    <span className="h-5 w-px bg-[#DFD9CC] shrink-0 mx-1" aria-hidden="true" />
+                      <span className="h-5 w-px bg-[#DFD9CC] shrink-0 mx-1" aria-hidden="true" />
 
-                    {/* Top Amenity chips */}
-                    {QUICK_AMENITIES.map((amenity) => {
-                      const active = filters.amenities.includes(amenity);
-                      return (
-                        <button
-                          key={`ribbon-${amenity}`}
-                          type="button"
-                          onClick={() => handleToggleQuickAmenity(amenity)}
-                          aria-pressed={active}
-                          className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-full border transition-all whitespace-nowrap shrink-0 ${
-                            active
-                              ? 'bg-[#EAF3EE] text-[#0F3D2E] border-[#0F3D2E] font-semibold'
-                              : 'bg-white text-[#4E5D55] border-[#E4DFD3] hover:text-[#15211B] hover:border-[#CFC8B8]'
-                          }`}
-                        >
-                          <AmenityIcon name={amenity} className="w-3.5 h-3.5" />
-                          {amenity === 'Swimming Pool' ? 'Pool' : amenity === 'Ayurveda Center' ? 'Ayurveda' : amenity}
-                        </button>
-                      );
-                    })}
+                      {/* Top Amenity chips */}
+                      {QUICK_AMENITIES.map((amenity) => {
+                        const active = filters.amenities.includes(amenity);
+                        const label = amenity === 'Swimming Pool' ? 'Pool' : amenity === 'Ayurveda Center' ? 'Ayurveda' : amenity;
+                        return (
+                          <button
+                            key={`ribbon-${amenity}`}
+                            type="button"
+                            onClick={() => handleToggleQuickAmenity(amenity)}
+                            aria-pressed={active}
+                            className={`inline-flex items-center gap-1.5 py-2 text-xs rounded-full border transition-all duration-200 active:scale-[0.95] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F3D2E] ${
+                              active
+                                ? 'pl-3.5 pr-2 bg-[#0F3D2E] text-white border-[#0F3D2E] font-semibold ring-2 ring-[#0F3D2E]/15 shadow-[0_6px_16px_-6px_rgba(15,61,46,0.55)] animate-chip-pop'
+                                : 'px-3.5 bg-white text-[#3E4C44] border-[#E0DAD0] font-medium hover:-translate-y-[1px] hover:text-[#15211B] hover:border-[#0F3D2E]/35 hover:shadow-luxury-sm'
+                            }`}
+                          >
+                            <AmenityIcon
+                              name={amenity}
+                              className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#E8C88A]' : 'text-[#5A6B61]'}`}
+                            />
+                            <span>{label}</span>
+                            {active && (
+                              <span className="ml-0.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-white/20 text-white" aria-hidden="true">
+                                <X className="w-2.5 h-2.5 stroke-[2.6]" />
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
 
-                    {/* Pet Friendly chip */}
-                    <button
-                      type="button"
-                      onClick={() => setFilters({ ...filters, petFriendlyOnly: !filters.petFriendlyOnly })}
-                      aria-pressed={filters.petFriendlyOnly}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-full border transition-all whitespace-nowrap shrink-0 ${
-                        filters.petFriendlyOnly
-                          ? 'bg-[#FBF1EB] text-[#B85D32] border-[#B85D32] font-semibold'
-                          : 'bg-white text-[#4E5D55] border-[#E4DFD3] hover:text-[#15211B] hover:border-[#CFC8B8]'
-                      }`}
-                    >
-                      <PawPrint className="w-3.5 h-3.5" aria-hidden="true" />
-                      Pet Friendly
-                    </button>
+                      {/* Pet Friendly chip */}
+                      <button
+                        type="button"
+                        onClick={() => setFilters({ ...filters, petFriendlyOnly: !filters.petFriendlyOnly })}
+                        aria-pressed={filters.petFriendlyOnly}
+                        className={`inline-flex items-center gap-1.5 py-2 text-xs rounded-full border transition-all duration-200 active:scale-[0.95] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B85D32] ${
+                          filters.petFriendlyOnly
+                            ? 'pl-3.5 pr-2 bg-[#B85D32] text-white border-[#B85D32] font-semibold ring-2 ring-[#B85D32]/15 shadow-[0_6px_16px_-6px_rgba(184,93,50,0.5)] animate-chip-pop'
+                            : 'px-3.5 bg-white text-[#3E4C44] border-[#E0DAD0] font-medium hover:-translate-y-[1px] hover:text-[#15211B] hover:border-[#B85D32]/40 hover:shadow-luxury-sm'
+                        }`}
+                      >
+                        <PawPrint
+                          className={`w-3.5 h-3.5 shrink-0 ${filters.petFriendlyOnly ? 'text-[#F6E6C6]' : 'text-[#B85D32]'}`}
+                          aria-hidden="true"
+                        />
+                        <span>Pet Friendly</span>
+                        {filters.petFriendlyOnly && (
+                          <span className="ml-0.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-white/20 text-white" aria-hidden="true">
+                            <X className="w-2.5 h-2.5 stroke-[2.6]" />
+                          </span>
+                        )}
+                      </button>
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-0 inset-y-0 w-10 bg-gradient-to-l from-[#F9F7F2] via-[#F9F7F2]/80 to-transparent"
+                    />
                   </div>
 
                   {/* All Filters Trigger Button (Always accessible on desktop & mobile!) */}
