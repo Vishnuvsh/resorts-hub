@@ -1,5 +1,5 @@
 import React, { useId } from 'react';
-import { Minus, PawPrint, Plus, RotateCcw, Search, X } from 'lucide-react';
+import { Check, Minus, PawPrint, Plus, RotateCcw, Search, X } from 'lucide-react';
 import {
   AMENITIES_LIST,
   GROUP_TYPES,
@@ -370,17 +370,24 @@ export function FilterSidebar({
                   type="button"
                   aria-pressed={checked}
                   onClick={() => toggleAmenity(amenity)}
-                  className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-medium border text-left transition-all cursor-pointer ${
+                  className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs border text-left transition-all duration-200 active:scale-[0.97] cursor-pointer ${
                     checked
-                      ? 'bg-[#EAF3EE] text-[#0F3D2E] border-[#0F3D2E] font-semibold'
-                      : 'bg-[#F9F7F2] text-[#15211B] border-[#E4DFD3] hover:bg-[#F2EFE7]'
+                      ? 'bg-[#0F3D2E] text-white border-[#0F3D2E] font-semibold shadow-[0_6px_14px_-6px_rgba(15,61,46,0.5)] animate-chip-pop'
+                      : 'bg-[#F9F7F2] text-[#15211B] border-[#E4DFD3] font-medium hover:bg-[#F2EFE7] hover:border-[#CFC8B8]'
                   }`}
                 >
-                  <AmenityIcon
-                    name={amenity}
-                    className={`w-3.5 h-3.5 shrink-0 ${checked ? 'text-[#0F3D2E]' : 'text-[#718077]'}`}
-                  />
-                  <span className="truncate">{amenity}</span>
+                  <span className="flex items-center gap-2 min-w-0">
+                    <AmenityIcon
+                      name={amenity}
+                      className={`w-3.5 h-3.5 shrink-0 ${checked ? 'text-[#E8C88A]' : 'text-[#5A6B61]'}`}
+                    />
+                    <span className="truncate">{amenity}</span>
+                  </span>
+                  {checked && (
+                    <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white/20 text-white shrink-0" aria-hidden="true">
+                      <Check className="w-2.5 h-2.5 stroke-[3]" />
+                    </span>
+                  )}
                 </button>
               );
             })}
